@@ -120,6 +120,7 @@ async function montar(actual, turno) {
   };
   const fallar = () => {
     if (!vigente()) return;
+    if (actual.nuestra && estado?.suena) control("alternativa");
     error = "Este tema no se puede reproducir acá. Probá otro enlace.";
     aviso();
   };

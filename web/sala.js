@@ -1,3 +1,7 @@
+import { iniciarNosotros } from "./nosotros.js";
+import { iniciarColeccion } from "./coleccion.js";
+import { iniciarMedios, contenido } from "./medios.js";
+import { iniciarPreferencias } from "./preferencias.js";
 import { iniciarActualizacion } from "./actualizacion.js";
 import { plim } from "./sonido.js";
 import { analizarLista } from "../servidor/playlist.js";
@@ -30,6 +34,10 @@ function enviar(tipo, datos = {}) {
 }
 
 const actualizacion = iniciarActualizacion(enviar);
+const nosotros = iniciarNosotros(enviar, mensaje, () => Date.now() + diferencia, icono);
+const coleccion = iniciarColeccion(enviar, mensaje, boton, crear);
+iniciarMedios(enviar, mensaje);
+iniciarPreferencias();
 
 function icono(nombre) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -77,7 +85,7 @@ function lista() {
     info.append(crear("strong", tema.titulo), crear("small", [tema.fuente, tema.artista].filter(Boolean).join(" · ")));
     tocar.append(info);
     if (actual) tocar.append(icono("ondas"));
-    fila.append(tocar, boton("Quitar " + tema.titulo, () => enviar("quitar", { id: tema.id }), "borrar"));
+    fila.append(tocar, ...coleccion.botones(tema), boton("Quitar " + tema.titulo, () => enviar("quitar", { id: tema.id }), "borrar"));
     return fila;
   });
   el("canciones").replaceChildren(...filas);
@@ -106,13 +114,13 @@ function notas() {
       fila.className = "mia";
       cabecera.append(boton("Borrar mi notita", () => enviar("borrarNota", { id: nota.id }), "borrar"));
     }
-    fila.append(cabecera, crear("p", nota.texto));
+    fila.append(cabecera, contenido(nota));
     historial.append(fila);
   }
   if (abajo || sala.notas.at(-1)?.autor === yo.id) historial.scrollTop = historial.scrollHeight;
   const nueva = sala.notas.at(-1);
   if (nueva && nueva.autor !== yo.id && Date.now() + diferencia - nueva.fecha < 4000 &&
-      el("chat").getBoundingClientRect().top > innerHeight) mensaje(nueva.nombre + " te dejó una notita.");
+      (document.body.classList.contains("juntos") || el("chat").getBoundingClientRect().top > innerHeight)) mensaje(nueva.nombre + " te dejó una notita.");
 }
 
 const posicion = () => sala.posicion + (sala.suena ? Math.max(0, Date.now() + diferencia - sala.desde) / 1000 : 0);
@@ -127,6 +135,7 @@ function conectar() {
     respuesta = Date.now();
     if (dato.yo) {
       yo = dato.yo;
+      diferencia = dato.hora - Date.now();
       vencimiento = dato.vence;
       el("persona").textContent = yo.nombre;
       actualizacion.conectar(yo.id);
@@ -139,6 +148,7 @@ function conectar() {
       if (latencia < mejor) {
         diferencia = dato.hora + latencia / 2 - Date.now();
         mejor = latencia;
+        nosotros.sincronizar();
       }
     } else if (dato.recargar) {
       actualizacion.recargar(dato.recargar);
@@ -153,7 +163,7 @@ function conectar() {
       el("estado").parentElement.classList.add("conectado");
       lista();
       notas();
-      if (dato.nuevaNota) plim();
+      if (dato.nuevaNota && sala.notas.at(-1)?.sticker !== "extrano") plim();
       if (dato.biblioteca) biblioteca(dato.biblioteca);
       actualizar(sala, posicion, enviar);
     } else if (dato.guardada) {
@@ -167,10 +177,13 @@ function conectar() {
       if (dato.cantidad > 1) mensaje("Se agregaron " + dato.cantidad + " canciones disponibles.");
       el("error").hidden = !dato.error;
       el("error").textContent = dato.error || "";
-    } else if (dato.error) mensaje(dato.error);
+    } else if (dato.error && !["carta", "momento"].includes(dato.accion)) mensaje(dato.error);
+    nosotros.recibir(dato);
+    coleccion.recibir(dato);
   };
   socket.onclose = ({ code }) => {
     actualizacion.presencia(0);
+    nosotros.desconectar();
     silenciar();
     sala = yo = null;
     pendiente(false);
@@ -241,7 +254,7 @@ el("corazon").onclick = () => {
   campo.focus();
 };
 el("copiar").onclick = async () => {
-  try { await navigator.clipboard.writeText(location.origin + "/"); mensaje("Enlace de la sala copiado."); }
+  try { await navigator.clipboard.writeText(location.origin + "/" + (location.hash === "#nosotros" ? "#nosotros" : "")); mensaje("Enlace de la sala copiado."); }
   catch { mensaje("Copiá el enlace desde la barra del navegador."); }
 };
 let ultimaBiblioteca;

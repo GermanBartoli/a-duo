@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "A Dúo",
+  "short_name": "A Dúo",
+  "description": "Una sala privada para escuchar música y compartir notitas de a dos.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff9f5",
+  "theme_color": "#c72952",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nosotros", "url": "/#nosotros" }
+  ]
+}

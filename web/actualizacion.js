@@ -1,5 +1,5 @@
 const el = id => document.getElementById(id);
-const campos = ["texto", "enlace", "nombreLista"];
+const campos = ["texto", "enlace", "nombreLista", "contenidoCarta", "fechaCarta"];
 
 function guardarBorradores(id) {
   try {
@@ -78,6 +78,7 @@ export function iniciarActualizacion(enviar) {
     comprobar(edicion) {
       if (!edicion || edicion === __EDICION__ || edicion === pendiente) return;
       pendiente = edicion;
+      modal.classList.add("nuevaVersion");
       boton.classList.add("pendiente");
       boton.title = "Nueva versión disponible";
       boton.setAttribute("aria-label", "Actualizar la sala a la nueva versión");
@@ -87,6 +88,7 @@ export function iniciarActualizacion(enviar) {
       if (recargando) return;
       recargando = true;
       clearTimeout(espera);
+      modal.classList.add("recargando");
       titulo.textContent = "Actualizando A Dúo…";
       detalle.textContent = nombre + " pidió actualizar la sala.";
       el("acciones-actualizacion").hidden = true;

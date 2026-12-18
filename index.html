@@ -6,13 +6,25 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#fff9f5">
   <link rel="icon" href="/duo.svg">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="/icono-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="A Dúo">
   <title>A Dúo · Nuestra sala</title>
   <link rel="stylesheet" href="/web/estilos.css">
+  <link rel="stylesheet" href="/web/encuentro.css">
   <script type="module" src="/web/sala.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 9l11-3M9 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></symbol>
+    <symbol id="i-estilo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></symbol>
+    <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></symbol>
+    <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 4"/></symbol>
+    <symbol id="i-cara" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9v1m6-1v1M8 14q4 5 8 0"/></symbol>
+    <symbol id="i-sobre" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="m3 7 9 7 9-7"/></symbol>
+    <symbol id="i-labios" viewBox="0 0 24 24"><path d="M2 11c5-1 6-9 10-4 4-5 5 3 10 4-4 10-16 10-20 0Zm0 0q10 4 20 0"/></symbol>
+    <symbol id="i-abrazo" viewBox="0 0 24 24"><path d="M5 12C-2 6 7-1 12 5c6-6 14 1 7 7M2 13q0 8 10 8t10-8M2 11l10 5M22 11 9 18"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
     <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M20.2 4.9a5.6 5.6 0 0 0-8.2.5A5.6 5.6 0 0 0 3.8 13L12 21l8.2-8a5.7 5.7 0 0 0 0-8.1Z"/></symbol>
     <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></symbol>
@@ -34,9 +46,14 @@
   </svg>
   <header>
     <h1><img src="/duo.svg" alt="" width="41" height="41">A Dúo</h1>
+    <nav aria-label="Páginas">
+      <a href="#sala" id="irSala" aria-current="page"><svg aria-hidden="true"><use href="#i-ondas"/></svg>Sala</a>
+      <a href="#nosotros" id="irNosotros"><svg aria-hidden="true"><use href="#i-corazon"/></svg>Nosotros</a>
+    </nav>
     <div class="estado"><i></i><span id="estado" role="status">Conectando…</span></div>
     <button id="copiar" class="secundario" aria-label="Copiar enlace de la sala"><svg aria-hidden="true"><use href="#i-link"/></svg><span>Copiar enlace</span></button>
     <button id="actualizar" class="secundario" aria-label="Actualizar la sala" title="Actualizar la sala" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#i-actualizar"/></svg><span>Actualizar</span></button>
+    <button id="ajustes" class="secundario" aria-label="Apariencia e instalación" title="Apariencia e instalación" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-estilo"/></svg></button>
     <a id="salir" href="/cdn-cgi/access/logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg aria-hidden="true"><use href="#i-salir"/></svg></a>
   </header>
   <dialog id="actualizacion" aria-labelledby="titulo-actualizacion" aria-describedby="detalle-actualizacion">
@@ -49,6 +66,31 @@
     </div>
   </dialog>
   <main>
+    <section id="historia" class="pareja" aria-labelledby="dias">
+      <div id="nombres"></div>
+      <h2 id="dias"><span id="contador">…</span> <em>días juntos</em></h2>
+      <p id="desde"></p>
+    </section>
+    <section id="encuentro" class="pareja" aria-label="Nuestro espacio">
+      <div class="panel" id="dedicada">
+        <div class="vinilo" aria-hidden="true"><svg><use href="#i-corazon"/></svg></div>
+        <div><small>Nuestra canción</small><h2 id="nuestroTema">…</h2><p id="artista"></p></div>
+        <button class="principal" id="tocarNuestra" aria-label="Reproducir nuestra canción" disabled><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+      </div>
+      <div id="gestos">
+        <button data-gesto="abrazo"><svg aria-hidden="true"><use href="#i-abrazo"/></svg>Abrazo</button>
+        <button data-gesto="beso"><svg aria-hidden="true"><use href="#i-labios"/></svg>Besito</button>
+        <button data-gesto="extrano"><svg aria-hidden="true"><use href="#i-corazon"/></svg>Te extraño</button>
+      </div>
+    </section>
+    <section id="buzon" class="pareja panel" aria-labelledby="titulo-buzon">
+      <div class="cabecera"><h2 id="titulo-buzon"><svg aria-hidden="true"><use href="#i-sobre"/></svg>Cartitas sorpresa</h2>
+        <button id="redactar" class="principal"><svg aria-hidden="true"><use href="#i-mas"/></svg>Escribir</button>
+      </div>
+      <div class="opciones"><button id="recibidas" aria-pressed="true">Recibidas</button><button id="enviadas" aria-pressed="false">Enviadas</button></div>
+      <div id="sinCartas"><img src="/carta.svg" width="120" height="93" alt=""><h3>El buzón está vacío</h3><p>Escribí hoy lo que querés decirle otro día.</p></div>
+      <ul id="sobres"></ul>
+    </section>
     <section id="reproductor" aria-label="Reproductor compartido">
       <div id="portada">
         <div class="rotulo"><svg aria-hidden="true"><use href="#i-ondas"/></svg> Nuestra sala</div>
@@ -94,10 +136,27 @@
         <h3>Decile algo lindo</h3>
         <p>Lo que escribas acá llega al instante.</p>
       </div>
+      <div class="herramientas">
+        <button id="foto"><svg aria-hidden="true"><use href="#i-foto"/></svg>Foto o GIF</button>
+        <button id="voz"><svg aria-hidden="true"><use href="#i-micro"/></svg>Voz</button>
+        <button id="pegatinas"><svg aria-hidden="true"><use href="#i-cara"/></svg>Stickers</button>
+        <input type="file" id="archivo" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+      </div>
       <form id="escribir">
         <label><input id="texto" placeholder="Escribí una notita…" aria-label="Escribí una notita" maxlength="500" required autocomplete="off"><button type="button" id="corazon" aria-label="Agregar un corazón"><svg aria-hidden="true"><use href="#i-corazon"/></svg></button></label>
         <button class="principal" aria-label="Enviar notita"><svg aria-hidden="true"><use href="#i-papel"/></svg></button>
       </form>
+    </section>
+    <section class="panel coleccion" aria-labelledby="titulo-favoritas">
+      <h2 id="titulo-favoritas"><svg aria-hidden="true"><use href="#i-corazon"/></svg>Favoritas</h2>
+      <div class="opciones" id="personas"></div>
+      <p id="sinFavoritas">Tocá el corazón de una canción para guardarla.</p>
+      <ul id="favoritas"></ul>
+      <button id="todas" hidden>Escuchar todas</button>
+    </section>
+    <section class="panel coleccion" aria-labelledby="titulo-momentos">
+      <h2 id="titulo-momentos"><svg aria-hidden="true"><use href="#i-ondas"/></svg>Para cada momento</h2>
+      <div id="momentos"></div>
     </section>
     <section class="panel coleccion" aria-labelledby="titulo-listas">
       <div class="cabecera"><h2 id="titulo-listas"><svg aria-hidden="true"><use href="#i-musica"/></svg>Nuestras playlists</h2>
@@ -117,6 +176,45 @@
     </section>
     </aside>
   </main>
+  <dialog class="ventana" id="editor" aria-labelledby="titulo-editor">
+    <h2 id="titulo-editor">Una cartita para vos</h2>
+    <form id="sellar">
+      <textarea id="contenidoCarta" placeholder="Cuando leas esto…" aria-label="Contenido de la carta" maxlength="3000" rows="6" required></textarea>
+      <label>Se abre el día y hora de Argentina<input type="datetime-local" required id="fechaCarta"></label>
+      <p class="falla" role="alert"></p>
+      <div class="acciones"><button type="button" data-cerrar>Cancelar</button><button class="principal" id="programar">Sellar y enviar</button></div>
+    </form>
+  </dialog>
+  <dialog class="ventana" id="lectura" aria-labelledby="deQuien">
+    <h2 id="deQuien"></h2><p id="cuerpoCarta"></p><div class="acciones"><button data-cerrar>Cerrar</button></div>
+  </dialog>
+  <dialog class="ventana" id="medios" aria-labelledby="titulo-medios">
+    <h2 id="titulo-medios"></h2>
+    <div id="vista"></div><p id="detalleMedio" role="status"></p>
+    <div class="acciones"><button data-cerrar>Cancelar</button><button id="parar" hidden>Detener</button><button id="subir" class="principal">Enviar</button></div>
+  </dialog>
+  <dialog class="ventana" id="selector" aria-labelledby="titulo-selector">
+    <h2 id="titulo-selector">Stickers</h2><div id="galeria"></div><div class="acciones"><button data-cerrar>Cerrar</button></div>
+  </dialog>
+  <dialog class="ventana" id="fotoGrande" aria-label="Foto o GIF"><img alt="Foto o GIF de la sala"><div class="acciones"><button data-cerrar>Cerrar</button></div></dialog>
+  <dialog class="ventana" id="seleccion" aria-labelledby="titulo-seleccion">
+    <h2 id="titulo-seleccion"></h2><div id="opcionesMomento"></div><ul id="temasMomento"></ul>
+    <p role="status" id="detalleMomento"></p>
+    <div class="acciones"><button data-cerrar>Cerrar</button><button class="principal" id="oirMomento">Escuchar</button></div>
+  </dialog>
+  <dialog class="ventana" id="preferencias" aria-labelledby="titulo-ajustes">
+    <h2 id="titulo-ajustes">Apariencia</h2>
+    <div class="opciones"><button id="claro">Claro</button><button id="oscuro">Oscuro</button><button id="sistema">Sistema</button></div>
+    <h3>Fondo de pantalla</h3>
+    <div class="opciones"><button id="original">Original</button><button id="atardecer">Atardecer</button><button id="personalizar">Mi foto</button></div>
+    <input type="file" id="fondo" accept="image/png,image/jpeg,image/webp" hidden>
+    <p id="avisoFondo" role="status">Tu foto se guarda solo en este dispositivo.</p>
+    <h3>En este dispositivo</h3>
+    <button id="instalar" class="principal">Instalar A Dúo</button>
+    <p id="guia" role="status"></p>
+    <div class="acciones"><button data-cerrar>Listo</button></div>
+  </dialog>
+  <div id="efecto" role="status" hidden></div>
   <footer><svg aria-hidden="true"><use href="#i-seguro"/></svg> Sala privada para dos</footer>
   <div id="mensaje" role="status" hidden></div>
 </body>

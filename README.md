@@ -19,9 +19,32 @@ Los [reproductores de YouTube](https://developers.google.com/youtube/iframe_api_
 
 Las playlists se leen desde la página pública de YouTube. Se omiten los videos ocultos y se avisa cuando la plataforma solo entrega parte de la lista. El formato de esa página puede cambiar. No se importan playlists de Spotify.
 
+## Nosotros
+
+La página **Nosotros** (`/#nosotros`) mantiene el mismo reproductor que la sala. El contador suma días completos del calendario argentino. **Nuestra canción** inicia la reproducción compartida. Si YouTube rechaza el video configurado y hay una versión alternativa, la sala puede pasar a esa interpretación para los dos.
+
+**Abrazo** y **Besito** muestran animaciones mientras los dos están conectados. El abrazo solicita una vibración cuando la página está visible y el dispositivo la permite. **Te extraño** deja además un sticker en el chat y muestra un aviso especial dentro de la sala. La campana controla el sonido.
+
+En **Cartitas sorpresa**, elegí **Escribir**, una fecha y una hora de Argentina. El servidor guarda la carta y entrega al destinatario solamente los datos del sobre hasta que llegue la fecha. El remitente puede revisar sus envíos. La lectura se registra al abrirla.
+
+## Música y notitas
+
+- El corazón junto a una canción la guarda en las favoritas del usuario conectado. Los dos pueden escuchar ambas colecciones y cada persona edita la suya.
+- **Para cada momento** incluye seis playlists compartidas. Usá el signo **+** de la fila de una canción para sumarla a una selección. Al abrir la selección podés quitar canciones o reproducirla.
+- **Foto o GIF** admite JPG, PNG, WebP y GIF de hasta 8 MB. También se puede pegar una imagen en el campo de texto. **Voz** pide permiso para usar el micrófono y graba hasta tres minutos. Revisá la vista previa y elegí **Enviar** o **Cancelar**.
+- Los archivos se guardan con la notita en la sala privada. Se quitan del almacenamiento activo junto con la notita al borrarla o salir del historial de 100 mensajes.
+
+## Apariencia e instalación
+
+Abrí el botón de apariencia de la cabecera para elegir tema claro, oscuro o del sistema, seleccionar un fondo o instalar A Dúo. Una foto de fondo queda guardada en el navegador de ese dispositivo. Elegir **Original** o **Atardecer** quita la foto local.
+
+La aplicación instalada requiere conexión y una sesión válida. El servicio de instalación muestra un aviso si se pierde la red y no guarda copias de las páginas ni de los adjuntos. El aviso de versión incluye animaciones que respetan las preferencias de movimiento reducido.
+
 ## Desarrollo local
 
 Con Node.js 26, ejecutá `npm ci`. Para el desarrollo local, creá un archivo `.dev.vars` con `ACCESO=local` y ejecutá `npm run dev`. Abrí `http://127.0.0.1:5196/` y `http://127.0.0.1:5196/?prueba=2` para probar dos identidades ficticias. El modo local está limitado al desarrollo en la interfaz de bucle local y se elimina de la compilación de producción.
+
+Para personalizar **Nosotros**, agregá en `.dev.vars` una variable `HISTORIA` con un JSON entre comillas simples. Incluí `inicio` en formato AAAA-MM-DD, `titulo`, `artista` y `url`. Opcionalmente, `enVivo` admite una segunda URL de YouTube para la misma canción.
 
 Ejecutá `npm test` y `npm run build` para verificar los cambios.
 
@@ -30,5 +53,7 @@ Ejecutá `npm test` y `npm run build` para verificar los cambios.
 El Worker valida la firma, la audiencia, el emisor, el vencimiento y el correo de cada sesión. Un Durable Object mantiene la cola, las playlists guardadas, las reproducciones y las notas en SQLite y actualiza las dos pantallas por WebSocket. Los correos se mantienen en la configuración privada. El servicio guarda el nombre del remitente con cada nota.
 
 Para desplegar una copia, elegí un nombre de Worker propio en `cloudflare.config.ts` y protegé el dominio con una aplicación de Cloudflare Access que admita solamente los dos correos elegidos. En GitHub Actions configurá la variable `CLOUDFLARE_ACCOUNT_ID`, el secreto `CLOUDFLARE_API_TOKEN` y el secreto `CONFIGURACION_SALA`. Este último contiene un objeto JSON con el emisor HTTPS de Access en `emisor`, el identificador de la aplicación en `audiencia` y dos objetos con `correo` y `nombre` en el arreglo `usuarios`.
+
+Creá también el secreto `HISTORIA_SALA` en GitHub Actions con el JSON de `HISTORIA` sin las comillas exteriores. La fecha, los nombres y la canción elegida se envían únicamente a las sesiones autorizadas.
 
 Cada push a `main` verifica el proyecto y publica la compilación con la configuración como secreto del Worker. No incluyas credenciales ni datos personales en los archivos versionados.

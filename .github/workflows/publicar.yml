@@ -29,7 +29,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CONFIGURACION_SALA: ${{ secrets.CONFIGURACION_SALA }}
+          HISTORIA_SALA: ${{ secrets.HISTORIA_SALA }}
         run: |
           test -n "$CONFIGURACION_SALA"
           echo 'ACCESO=$CONFIGURACION_SALA' > "$RUNNER_TEMP/sala.env"
+          test -n "$HISTORIA_SALA"
+          echo 'HISTORIA=$HISTORIA_SALA' >> "$RUNNER_TEMP/sala.env"
           npm run deploy -- --prebuilt --secrets-file "$RUNNER_TEMP/sala.env"

@@ -8,7 +8,7 @@ export default defineConfig({
     workersDev: true,
     previewUrls: false,
     assets: { runWorkerFirst: true },
-    env: { ASSETS: bindings.assets(), ACCESO: bindings.secret() },
+    env: { ASSETS: bindings.assets(), ACCESO: bindings.secret(), HISTORIA: bindings.secret() },
     exports: { Sala: exports.durableObject({ storage: "sqlite" }) },
     observability: {
       enabled: true, redactQueryString: true,

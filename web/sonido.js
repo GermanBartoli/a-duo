@@ -15,10 +15,11 @@ function habilitar() {
   if (contexto.state === "suspended") contexto.resume().catch(() => {});
 }
 
-export function plim() {
+export function plim(especial = false) {
   if (!activo || contexto?.state !== "running") return;
   const inicio = contexto.currentTime;
-  for (const [frecuencia, retraso, volumen] of [[987.77, 0, .11], [1479.98, .055, .054]]) {
+  const notas = especial ? [[659, 0, .1], [831, .14, .09], [988, .28, .07], [1319, .48, .07]] : [[987.77, 0, .11], [1479.98, .055, .054]];
+  for (const [frecuencia, retraso, volumen] of notas) {
     const tono = contexto.createOscillator();
     const nivel = contexto.createGain();
     const t = inicio + retraso;
