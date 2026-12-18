@@ -36,6 +36,19 @@ test("la primera canción arranca sola y las demás se encolan sin interrumpirla
   assert.equal(s.version, 1);
 });
 
+test("agregar después del último tema inicia el siguiente y respeta la pausa manual", () => {
+  const s = inicial();
+  const sumar = id => aplicar(s, { tipo: "agregar", tema: { id } }, sol);
+  sumar("uno");
+  aplicar(s, { tipo: "fin", id: "uno", version: s.version }, sol);
+  assert.equal(s.suena, false);
+  sumar("dos");
+  assert.ok(s.suena && s.actual === "dos");
+  aplicar(s, { tipo: "pausa", id: "dos", version: s.version }, luna);
+  sumar("tres");
+  assert.ok(!s.suena && s.actual === "dos");
+});
+
 test("el vivo admite saltos por encima de 24 horas y permite volver al aire", () => {
   const s = preparar();
   const mover = (tipo, otros) => aplicar(s, { tipo, id: s.actual, version: s.version, ...otros }, sol, 1000);

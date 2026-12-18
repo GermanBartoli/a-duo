@@ -7,6 +7,7 @@ export function posicion(sala, ahora) {
 }
 
 function mover(sala, id, suena, segundos, ahora) {
+  sala.terminada = false;
   if (id !== sala.actual) sala.registrada = false;
   if (id !== sala.actual || segundos === 0) sala.directo = false;
   Object.assign(sala, { actual: id, suena, posicion: segundos, desde: ahora, version: sala.version + 1 });
@@ -28,7 +29,7 @@ export function aplicar(sala, evento, usuario, ahora = Date.now()) {
     const temas = tipo === "importar" ? evento.temas : [evento.tema];
     if (!temas?.length || !temas.every(Boolean) || sala.lista.length + temas.length > 500) return false;
     sala.lista.push(...temas);
-    if (!sala.actual) mover(sala, temas[0].id, true, 0, ahora);
+    if (!sala.actual || sala.terminada) mover(sala, temas[0].id, true, 0, ahora);
   } else if (tipo === "quitar" && indice >= 0) {
     sala.lista.splice(indice, 1);
     if (id === sala.actual) {
@@ -43,6 +44,7 @@ export function aplicar(sala, evento, usuario, ahora = Date.now()) {
       sala.registrada = false;
       const siguiente = sala.lista[indice + 1];
       mover(sala, siguiente?.id ?? id, !!siguiente, 0, ahora);
+      sala.terminada = !siguiente;
     } else if (tipo === "pausa" || tipo === "play") {
       const alAire = sala.directo && sala.posicion === 0;
       mover(sala, id, tipo === "play", alAire ? 0 : posicion(sala, ahora), ahora);

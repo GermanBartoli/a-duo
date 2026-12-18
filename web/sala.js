@@ -72,6 +72,7 @@ function lista() {
     } else tocar.append(mini);
     const info = crear("span");
     info.append(crear("strong", tema.titulo), crear("small", [tema.fuente, tema.artista].filter(Boolean).join(" · ")));
+    tocar.setAttribute("aria-label", "Reproducir " + tema.titulo + " " + info.lastChild.textContent);
     tocar.append(info);
     if (actual) tocar.append(icono("ondas"));
     fila.append(tocar, boton("Quitar " + tema.titulo, () => enviar("quitar", { id: tema.id }), "borrar"));
@@ -261,6 +262,7 @@ function biblioteca(datos) {
       const detalle = guardada ? (item.cantidad === 1 ? "1 canción" : item.cantidad + " canciones")
         : (item.veces === 1 ? "1 reproducción" : item.veces + " reproducciones");
       info.append(crear("strong", item.titulo), crear("small", detalle));
+      tocar.setAttribute("aria-label", "Escuchar " + item.titulo + " " + detalle);
       tocar.append(info, icono("play"));
       fila.append(tocar);
       if (guardada) fila.append(boton("Eliminar playlist " + item.titulo, () => {
