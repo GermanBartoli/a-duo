@@ -28,6 +28,8 @@
     <symbol id="i-ondas" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
     <symbol id="i-seguro" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
     <symbol id="i-lista" viewBox="0 0 24 24"><path d="M3 6h12M3 12h8M3 18h6M17 17V7l4-1M17 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/></symbol>
+    <symbol id="i-silencio" viewBox="0 0 24 24"><path d="M3 3l18 18M6 7v6l-2 4h13M10 20q2 3 4 0M9 4a6 6 0 0 1 9 5v4"/></symbol>
   </svg>
   <header>
     <h1><img src="/duo.svg" alt="" width="41" height="41">A Dúo</h1>
@@ -72,8 +74,9 @@
       <ol id="canciones"></ol>
       <p id="vacia"><svg aria-hidden="true"><use href="#i-musica"/></svg>Agregá la primera canción para empezar.</p>
     </section>
+    <aside aria-label="Nuestro espacio">
     <section id="chat" class="panel" aria-labelledby="titulo-notas">
-      <div class="cabecera"><h2 id="titulo-notas"><svg aria-hidden="true"><use href="#i-nota"/></svg>Notitas</h2><span id="persona"></span></div>
+      <div class="cabecera"><h2 id="titulo-notas"><svg aria-hidden="true"><use href="#i-nota"/></svg>Notitas</h2><span id="persona"></span><button id="sonido" aria-label="Silenciar notitas"><svg aria-hidden="true"><use href="#i-campana"/></svg></button></div>
       <div id="notas" role="log" aria-label="Mensajes de la sala"></div>
       <div id="sinNotas">
         <img width="150" height="120" src="/carta.svg" alt="">
@@ -85,6 +88,23 @@
         <button class="principal" aria-label="Enviar notita"><svg aria-hidden="true"><use href="#i-papel"/></svg></button>
       </form>
     </section>
+    <section class="panel coleccion" aria-labelledby="titulo-listas">
+      <div class="cabecera"><h2 id="titulo-listas"><svg aria-hidden="true"><use href="#i-musica"/></svg>Nuestras playlists</h2>
+        <button id="nueva" aria-label="Guardar lista actual" title="Guardar lista actual" aria-expanded="false"><svg aria-hidden="true"><use href="#i-mas"/></svg></button>
+      </div>
+      <form id="guardar" hidden>
+        <label><input id="nombreLista" placeholder="Nombre de la playlist" aria-label="Nombre de la playlist" maxlength="80" required></label>
+        <button class="principal">Guardar</button>
+      </form>
+      <p id="sinListas">Importá una playlist o usá + para guardar la lista actual.</p>
+      <ul id="listas"></ul>
+    </section>
+    <section class="panel coleccion" aria-labelledby="titulo-top">
+      <h2 id="titulo-top"><svg aria-hidden="true"><use href="#i-ondas"/></svg>Lo más reproducido</h2>
+      <p id="sinTop">Acá van a aparecer las cinco canciones que más escuchen juntos.</p>
+      <ol id="top"></ol>
+    </section>
+    </aside>
   </main>
   <footer><svg aria-hidden="true"><use href="#i-seguro"/></svg> Sala privada para dos</footer>
   <div id="mensaje" role="status" hidden></div>

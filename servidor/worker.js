@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { Biblioteca } from "./biblioteca.js";
 import { identificar } from "./acceso.js";
 import { aplicar, inicial } from "./estado.js";
 import { cancion } from "./musica.js";
@@ -39,6 +40,7 @@ export class Sala extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.biblioteca = new Biblioteca(this.sql);
     this.sql.exec("CREATE TABLE IF NOT EXISTS compartida (id INTEGER PRIMARY KEY, datos TEXT NOT NULL)");
   }
 
@@ -61,7 +63,7 @@ export class Sala extends DurableObject {
     return new Response(null, { status: 101, webSocket: cliente });
   }
 
-  difundir(sala, saliente) {
+  difundir(sala, saliente, nuevaNota = false) {
     const activos = this.ctx.getWebSockets().filter(c => c !== saliente && c.readyState === 1);
     const presentes = new Map();
     const validos = activos.filter(c => {
@@ -74,7 +76,7 @@ export class Sala extends DurableObject {
       aplicar(sala, { tipo: "pausa", id: sala.actual, version: sala.version });
       this.guardar(sala);
     }
-    const mensaje = JSON.stringify({ sala, presentes: [...presentes.values()], hora: Date.now() });
+    const mensaje = JSON.stringify({ sala, nuevaNota, biblioteca: this.biblioteca.resumen(), presentes: [...presentes.values()], hora: Date.now() });
     for (const c of validos) c.send(mensaje);
   }
 
@@ -104,16 +106,28 @@ export class Sala extends DurableObject {
     }
     // Ninguna espera entre la lectura de la versión compartida y su escritura.
     const sala = this.leer();
-    if (!aplicar(sala, evento, usuario)) {
+    if (evento.tipo === "escuchando") {
+      if (!this.biblioteca.contar(sala, evento)) return;
+    } else if (evento.tipo === "guardar") {
+      if (!this.biblioteca.guardar(crypto.randomUUID(), evento.titulo, sala.lista)) return error("Agregá canciones y elegí un nombre.");
+      conexion.send(JSON.stringify({ guardada: true }));
+    } else if (evento.tipo === "olvidar") {
+      if (typeof evento.id !== "string" || !this.biblioteca.quitar(evento.id)) return error("La playlist ya no existe.");
+    } else if (evento.tipo === "recuperar" || evento.tipo === "repetir") {
+      if (typeof evento.id !== "string" || !this.biblioteca.reproducir(sala, evento)) return error("La selección no está disponible o la cola está llena.");
+    } else if (!aplicar(sala, evento, usuario)) {
       if (["importar", "agregar"].includes(evento.tipo)) return error("La lista admite hasta 500 canciones. Quitá algunas para hacer lugar.");
       if (evento.tipo !== "fin") return error("La sala cambió. Volvé a intentarlo.");
       return;
+    }
+    if (evento.tipo === "importar") {
+      this.biblioteca.guardar("yt:" + analizarLista(evento.url).id, evento.titulo || "Playlist de YouTube", evento.temas);
     }
     this.guardar(sala);
     if (evento.tipo === "agregar" || evento.tipo === "importar") {
       conexion.send(JSON.stringify({ agregada: true, cantidad: evento.tipo === "importar" ? evento.temas.length : 1 }));
     }
-    this.difundir(sala);
+    this.difundir(sala, null, evento.tipo === "nota");
   }
 
   webSocketClose(conexion) { this.difundir(this.leer(), conexion); }

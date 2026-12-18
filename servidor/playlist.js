@@ -37,7 +37,7 @@ export function extraerLista(html) {
     }
   }
   if (!temas.length) throw Error("Sin canciones públicas");
-  return { temas, parcial };
+  return { temas, parcial, titulo: datos.metadata?.playlistMetadataRenderer?.title || "Playlist de YouTube" };
 }
 
 export async function importar(id) {

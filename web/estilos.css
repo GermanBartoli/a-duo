@@ -78,7 +78,30 @@ label svg{color:#877787;width:19px}
 .tema small{color:var(--gris);font-size:13px;margin-top:3px}
 .actual{color:var(--rojo);background:#fff0f3}
 .fila>button:last-child{height:44px;width:40px;color:#837485}
-#chat{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:535px;max-height:calc(100svh - 125px);position:sticky;top:20px;padding:25px 22px;align-self:stretch}
+main{align-items:start;grid-template-rows:auto 1fr}
+aside{grid-column:2;grid-row:1/3;display:grid;gap:20px;min-width:0}
+#chat{display:flex;flex-direction:column;height:clamp(410px,54svh,536px);padding:22px}
+#persona{margin-left:auto}
+#sonido,#nueva{width:36px;height:36px;color:var(--rojo);background:#fff0f3}
+#sonido[aria-pressed=false]{background:#f4f1f5;color:var(--gris)}
+#sonido:hover,#nueva:hover{background:#ffd8e3}
+#canciones,#listas{max-height:72svh;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.coleccion{padding:20px 21px}
+.coleccion h2{font-size:20px}
+.coleccion p{font-size:14px;color:var(--gris);margin:12px 0 0}
+.coleccion ul,.coleccion ol{padding:0;margin:0}
+.coleccion .fila{padding:5px 0}
+.coleccion .fila:first-child{margin-top:14px}
+.coleccion .fila:last-child{padding-bottom:0}
+.coleccion .tema{font-size:14px;gap:10px}
+.coleccion .tema img{width:42px;height:42px}
+.coleccion .tema b{color:var(--rojo);font-size:16px}
+.coleccion .tema svg{width:16px;color:var(--rojo);margin-left:auto;fill:currentColor}
+#listas{max-height:290px}
+#guardar{margin:14px 0}
+#guardar button,#guardar label{height:43px;font-size:14px;padding-inline:11px}
+#canciones .tema:focus-visible,.coleccion button:focus-visible{outline-offset:-3px}
+@media(max-width:830px){aside{grid-area:auto;gap:16px}#canciones{max-height:52svh;overscroll-behavior:auto}}
 #chat .cabecera{padding:0 1px 19px;border-bottom:1px solid var(--borde)}
 #persona{background:#f1ecfa;color:#664c7e}
 #sinNotas{margin:auto;text-align:center;padding:20px 0}

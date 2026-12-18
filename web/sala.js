@@ -1,3 +1,4 @@
+import { plim } from "./sonido.js";
 import { analizarLista } from "../servidor/playlist.js";
 import { consultar } from "../servidor/musica.js";
 import { activar, actualizar, silenciar } from "./reproductor.js";
@@ -142,7 +143,14 @@ function conectar() {
       el("estado").parentElement.classList.add("conectado");
       lista();
       notas();
+      if (dato.nuevaNota) plim();
+      if (dato.biblioteca) biblioteca(dato.biblioteca);
       actualizar(sala, posicion, enviar);
+    } else if (dato.guardada) {
+      el("guardar").hidden = true;
+      el("nueva").setAttribute("aria-expanded", "false");
+      el("nombreLista").value = "";
+      mensaje("Playlist guardada para los dos.");
     } else if (dato.agregada || ["agregar", "importar"].includes(dato.accion)) {
       pendiente(false);
       if (dato.agregada) el("enlace").value = "";
@@ -199,7 +207,7 @@ el("agregar").onsubmit = async e => {
       const datos = await respuesta.json();
       if (!respuesta.ok || !datos.temas?.length) throw Error(datos.error || "YouTube no mostró canciones disponibles.");
       if (datos.parcial) throw Error("YouTube solo devolvió una parte de la lista. Probá con una playlist más corta.");
-      if (!enviar("importar", { url, temas: datos.temas })) pendiente(false);
+      if (!enviar("importar", { url, temas: datos.temas, titulo: datos.titulo })) pendiente(false);
     } catch (error) {
       pendiente(false);
       el("error").hidden = false;
@@ -224,5 +232,56 @@ el("corazon").onclick = () => {
 el("copiar").onclick = async () => {
   try { await navigator.clipboard.writeText(location.origin + "/"); mensaje("Enlace de la sala copiado."); }
   catch { mensaje("Copiá el enlace desde la barra del navegador."); }
+};
+let ultimaBiblioteca;
+function biblioteca(datos) {
+  const marca = JSON.stringify(datos);
+  if (marca === ultimaBiblioteca) return;
+  ultimaBiblioteca = marca;
+  for (const tipo of ["listas", "top"]) {
+    const guardada = tipo === "listas";
+    el(guardada ? "sinListas" : "sinTop").hidden = !!datos[tipo].length;
+    const filas = datos[tipo].map((item, i) => {
+      const fila = crear("li");
+      fila.className = "fila";
+      const tocar = boton("Escuchar " + item.titulo, () => {
+        enviar(guardada ? "recuperar" : "repetir", { id: item.id });
+      });
+      tocar.className = "tema";
+      if (!guardada) tocar.append(crear("b", String(i+1)));
+      if (item.imagen) {
+        const imagen = crear("img");
+        imagen.src = item.imagen;
+        imagen.alt = "";
+        imagen.loading = "lazy";
+        imagen.onerror = () => imagen.remove();
+        tocar.append(imagen);
+      }
+      const info = crear("span");
+      const detalle = guardada ? (item.cantidad === 1 ? "1 canción" : item.cantidad + " canciones")
+        : (item.veces === 1 ? "1 reproducción" : item.veces + " reproducciones");
+      info.append(crear("strong", item.titulo), crear("small", detalle));
+      tocar.append(info, icono("play"));
+      fila.append(tocar);
+      if (guardada) fila.append(boton("Eliminar playlist " + item.titulo, () => {
+        if (confirm("¿Quitar «" + item.titulo + "» de sus playlists guardadas? La cola actual se conserva.")) {
+          enviar("olvidar", { id: item.id });
+        }
+      }, "borrar"));
+      return fila;
+    });
+    el(tipo).replaceChildren(...filas);
+  }
+}
+el("nueva").onclick = () => {
+  if (!sala?.lista.length) return mensaje("Primero agregá una canción.");
+  const formulario = el("guardar");
+  formulario.hidden = !formulario.hidden;
+  el("nueva").setAttribute("aria-expanded", String(!formulario.hidden));
+  if (!formulario.hidden) el("nombreLista").focus();
+};
+el("guardar").onsubmit = e => {
+  e.preventDefault();
+  enviar("guardar", { titulo: el("nombreLista").value.trim() });
 };
 conectar();

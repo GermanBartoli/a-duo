@@ -15,7 +15,7 @@ export function cargar(url, evento) {
 
 const elemento = id => document.getElementById(id);
 const medio = elemento("medio");
-let muestra, pendienteVivo = false, ultimaOrden = 0;
+let avisoEscucha, muestra, pendienteVivo = false, ultimaOrden = 0;
 let reproductor, tema, generacion = 0, error = "", bloqueo = false, espera;
 let estado, control, posicion, ultimoCambio = 0, ultimoAjuste = 0;
 const ahora = () => performance.now();
@@ -241,6 +241,10 @@ setInterval(() => {
   const vivo = esVivo();
   elemento("directo").hidden = !vivo;
   progreso.parentElement.hidden = vivo;
+  if (estado.suena && !estado.registrada && !error && reproductor?.activo() && avisoEscucha !== estado.version) {
+    avisoEscucha = estado.version;
+    control("escuchando");
+  }
   if (captarSalto()) return;
   const total = Math.max(0, reproductor?.duracion() || 0);
   const actual = total ? Math.min(posicion(), total) : 0;
