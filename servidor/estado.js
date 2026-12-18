@@ -6,6 +6,18 @@ export function posicion(sala, ahora) {
   return sala.posicion + (sala.suena ? Math.max(0, ahora - sala.desde) / 1000 : 0);
 }
 
+// Las dos pestañas pueden desconectarse a la vez durante una actualización.
+export function iniciarRecarga(sala, ahora = Date.now()) {
+  if (sala.recargaHasta > ahora) return false;
+  sala.recargaHasta = ahora + 12000;
+  return true;
+}
+
+export function pausarSiVacia(sala, ahora = Date.now()) {
+  if (!sala.suena || sala.recargaHasta > ahora) return false;
+  return aplicar(sala, { tipo: "pausa", id: sala.actual, version: sala.version }, null, ahora);
+}
+
 function mover(sala, id, suena, segundos, ahora) {
   sala.terminada = false;
   if (id !== sala.actual) sala.registrada = false;

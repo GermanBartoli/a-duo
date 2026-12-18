@@ -16,6 +16,7 @@
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
     <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M20.2 4.9a5.6 5.6 0 0 0-8.2.5A5.6 5.6 0 0 0 3.8 13L12 21l8.2-8a5.7 5.7 0 0 0 0-8.1Z"/></symbol>
     <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></symbol>
+    <symbol id="i-actualizar" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M20.6 10A9 9 0 0 0 4.2 7.5M3.4 14a9 9 0 0 0 16.4 2.5"/></symbol>
     <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
     <symbol id="i-papel" viewBox="0 0 24 24"><path d="M3 3l19 9-19 9 3-9-3-9Zm3 9h15"/></symbol>
     <symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 4h16v11l-5 5H4zM14 20v-6h6M8 9h7M8 13h2"/></symbol>
@@ -35,8 +36,18 @@
     <h1><img src="/duo.svg" alt="" width="41" height="41">A Dúo</h1>
     <div class="estado"><i></i><span id="estado" role="status">Conectando…</span></div>
     <button id="copiar" class="secundario" aria-label="Copiar enlace de la sala"><svg aria-hidden="true"><use href="#i-link"/></svg><span>Copiar enlace</span></button>
+    <button id="actualizar" class="secundario" aria-label="Actualizar la sala" title="Actualizar la sala" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#i-actualizar"/></svg><span>Actualizar</span></button>
     <a id="salir" href="/cdn-cgi/access/logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg aria-hidden="true"><use href="#i-salir"/></svg></a>
   </header>
+  <dialog id="actualizacion" aria-labelledby="titulo-actualizacion" aria-describedby="detalle-actualizacion">
+    <div class="sello"><svg aria-hidden="true"><use href="#i-actualizar"/></svg></div>
+    <h2 id="titulo-actualizacion"></h2>
+    <p id="detalle-actualizacion"></p>
+    <div id="acciones-actualizacion">
+      <button id="despues" autofocus>Más tarde</button>
+      <button id="confirmar" class="principal">Actualizar ambas</button>
+    </div>
+  </dialog>
   <main>
     <section id="reproductor" aria-label="Reproductor compartido">
       <div id="portada">

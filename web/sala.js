@@ -1,3 +1,4 @@
+import { iniciarActualizacion } from "./actualizacion.js";
 import { plim } from "./sonido.js";
 import { analizarLista } from "../servidor/playlist.js";
 import { consultar } from "../servidor/musica.js";
@@ -27,6 +28,8 @@ function enviar(tipo, datos = {}) {
   socket.send(JSON.stringify({ tipo, version: sala?.version, id: sala?.actual, ...datos }));
   return true;
 }
+
+const actualizacion = iniciarActualizacion(enviar);
 
 function icono(nombre) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -126,18 +129,25 @@ function conectar() {
       yo = dato.yo;
       vencimiento = dato.vence;
       el("persona").textContent = yo.nombre;
+      actualizacion.conectar(yo.id);
       demora = 700;
       mejor = Infinity;
       reloj();
     } else if (dato.eco) {
+      actualizacion.comprobar(dato.edicion);
       const latencia = Date.now() - dato.eco;
       if (latencia < mejor) {
         diferencia = dato.hora + latencia / 2 - Date.now();
         mejor = latencia;
       }
+    } else if (dato.recargar) {
+      actualizacion.recargar(dato.recargar);
+    } else if (dato.accion === "recargar") {
+      actualizacion.error(dato.error);
     } else if (dato.sala) {
       if (!sala && mejor === Infinity) diferencia = dato.hora - Date.now();
       sala = dato.sala;
+      actualizacion.presencia(dato.presentes.length);
       el("estado").textContent = dato.presentes.length === 2 ? "Los dos en línea" : "En línea";
       el("estado").title = dato.presentes.join(" y ");
       el("estado").parentElement.classList.add("conectado");
@@ -160,6 +170,7 @@ function conectar() {
     } else if (dato.error) mensaje(dato.error);
   };
   socket.onclose = ({ code }) => {
+    actualizacion.presencia(0);
     silenciar();
     sala = yo = null;
     pendiente(false);

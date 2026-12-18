@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { Biblioteca } from "./biblioteca.js";
 import { identificar } from "./acceso.js";
-import { aplicar, inicial } from "./estado.js";
+import { aplicar, inicial, iniciarRecarga, pausarSiVacia } from "./estado.js";
 import { cancion } from "./musica.js";
 import { analizarLista, importar } from "./playlist.js";
 
@@ -63,24 +63,31 @@ export class Sala extends DurableObject {
     return new Response(null, { status: 101, webSocket: cliente });
   }
 
-  difundir(sala, saliente, nuevaNota = false) {
-    const activos = this.ctx.getWebSockets().filter(c => c !== saliente && c.readyState === 1);
-    const presentes = new Map();
-    const validos = activos.filter(c => {
-      const { id, nombre, vence } = c.deserializeAttachment();
-      if (vence <= Date.now()) { c.close(4001, "Sesión vencida"); return false; }
-      presentes.set(id, nombre);
+  conexiones(saliente) {
+    return this.ctx.getWebSockets().filter(c => {
+      if (c === saliente || c.readyState !== 1) return false;
+      if (c.deserializeAttachment().vence <= Date.now()) { c.close(4001, "Sesión vencida"); return false; }
       return true;
     });
-    if (!validos.length && sala.suena) {
-      aplicar(sala, { tipo: "pausa", id: sala.actual, version: sala.version });
-      this.guardar(sala);
-    }
+  }
+
+  alarm() {
+    const sala = this.leer();
+    if (!this.conexiones().length && pausarSiVacia(sala)) this.guardar(sala);
+  }
+
+  difundir(sala, saliente, nuevaNota = false) {
+    const validos = this.conexiones(saliente);
+    if (!validos.length && pausarSiVacia(sala)) this.guardar(sala);
+    const presentes = new Map(validos.map(c => {
+      const { id, nombre } = c.deserializeAttachment();
+      return [id, nombre];
+    }));
     const mensaje = JSON.stringify({ sala, nuevaNota, biblioteca: this.biblioteca.resumen(), presentes: [...presentes.values()], hora: Date.now() });
     for (const c of validos) c.send(mensaje);
   }
 
-  webSocketMessage(conexion, mensaje) {
+  async webSocketMessage(conexion, mensaje) {
     const usuario = conexion.deserializeAttachment();
     if (usuario.vence <= Date.now()) return conexion.close(4001, "Sesión vencida");
     if (typeof mensaje !== "string" || mensaje.length > 180000) return conexion.close(1009);
@@ -88,7 +95,7 @@ export class Sala extends DurableObject {
     try { evento = JSON.parse(mensaje); } catch { return; }
     if (!evento?.tipo) return;
     if (evento.tipo === "reloj") {
-      conexion.send(JSON.stringify({ eco: evento.inicio, hora: Date.now() }));
+      conexion.send(JSON.stringify({ eco: evento.inicio, hora: Date.now(), edicion: __EDICION__ }));
       return;
     }
     const error = texto => conexion.send(JSON.stringify({ error: texto, accion: evento.tipo }));
@@ -106,6 +113,15 @@ export class Sala extends DurableObject {
     }
     // Ninguna espera entre la lectura de la versión compartida y su escritura.
     const sala = this.leer();
+    if (evento.tipo === "recargar") {
+      if (!iniciarRecarga(sala)) return error("La sala se acaba de actualizar. Esperá unos segundos.");
+      this.guardar(sala);
+      await this.ctx.storage.setAlarm(sala.recargaHasta);
+      // La orden solo viaja a las pestañas actuales. Nunca se repite al reconectar.
+      const aviso = JSON.stringify({ recargar: usuario.nombre });
+      for (const c of this.conexiones()) c.send(aviso);
+      return;
+    }
     if (evento.tipo === "escuchando") {
       if (!this.biblioteca.contar(sala, evento)) return;
     } else if (evento.tipo === "guardar") {

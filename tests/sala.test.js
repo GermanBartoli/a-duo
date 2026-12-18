@@ -4,7 +4,7 @@ import { generateKeyPair, SignJWT } from "jose";
 import { analizarLista, extraerLista } from "../servidor/playlist.js";
 import { verificar } from "../servidor/acceso.js";
 import { analizar, cancion } from "../servidor/musica.js";
-import { aplicar, inicial, posicion } from "../servidor/estado.js";
+import { aplicar, inicial, iniciarRecarga, pausarSiVacia, posicion } from "../servidor/estado.js";
 
 const sol = { id: 0, nombre: "Sol" };
 const luna = { id: 1, nombre: "Luna" };
@@ -90,6 +90,30 @@ test("importa listas de YouTube y Music en orden, sin importar la sesión ni las
   assert.ok(aplicar(s, { tipo: "importar", temas: [{ id: "otro" }] }, luna));
   assert.equal(s.actual, "abcdefghijk");
   assert.equal(s.lista.length, 3);
+});
+
+test("la recarga simultánea conserva la canción, el reloj y las notas sin repetir la orden", () => {
+  const s = preparar();
+  aplicar(s, { tipo: "nota", texto: "¡Hola!" }, sol, 100);
+  const antes = structuredClone(s);
+  assert.ok(iniciarRecarga(s, 2000));
+  const limite = s.recargaHasta;
+  assert.equal(iniciarRecarga(s, 2001), false);
+  assert.equal(pausarSiVacia(s, limite - 1), false);
+  assert.deepEqual(s, { ...antes, recargaHasta: limite });
+  assert.equal(posicion(s, 4010), 4);
+  assert.ok(pausarSiVacia(s, limite));
+  assert.equal(s.suena, false);
+  assert.equal(posicion(s, limite + 5000), (limite - 10) / 1000);
+  assert.ok(iniciarRecarga(s, limite + 1));
+  assert.equal(s.suena, false);
+});
+
+test("al salir normalmente la sala se pausa de inmediato", () => {
+  const s = preparar();
+  assert.ok(pausarSiVacia(s, 3010));
+  assert.equal(posicion(s, 9999), 3);
+  assert.equal(pausarSiVacia(s, 10000), false);
 });
 
 test("el reloj resuelve inicio, pausa, reanudación, salto y comandos atrasados", () => {

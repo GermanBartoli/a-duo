@@ -22,6 +22,21 @@ h1{margin-right:auto;gap:11px;font:bold 36px/1 Georgia,serif;letter-spacing:-2.1
 .secundario{padding:0 16px}
 #salir{width:42px}
 header svg{width:18px}
+#actualizar{position:relative}
+#actualizar.pendiente::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:var(--rojo);border:2px solid var(--fondo);border-radius:50%}
+#actualizacion{padding:30px;width:min(408px,92%);color:var(--oscuro);background:var(--fondo);border:1px solid var(--borde);border-radius:26px;text-align:center;box-shadow:0 20px 65px #180c3433}
+#actualizacion::backdrop{background:#21183299;backdrop-filter:blur(4px)}
+.sello{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;color:var(--rojo);background:#ffe7ec;margin:0 auto 16px}
+.sello svg{width:27px;height:27px}
+#actualizacion h2{justify-content:center;text-wrap:balance}
+#actualizacion p{color:#62546a;font-size:15px;margin-top:10px;text-wrap:pretty}
+#acciones-actualizacion{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:24px}
+#despues{padding:10px;font-weight:600;font-size:15px}
+@media(max-width:740px){#copiar span,#actualizar span{display:none}header .secundario{width:42px;padding:0}}
+@media(max-width:410px){
+ #actualizacion{padding:24px 18px}#acciones-actualizacion{flex-direction:column-reverse;gap:6px}#confirmar{width:100%}
+ header .estado{position:absolute;top:52px;left:4%;font-size:11px}header h1{margin-bottom:17px;white-space:nowrap}
+}
 main{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(323px,1fr);gap:24px}
 .panel,#reproductor{border-radius:25px;box-shadow:0 7px 28px #69334d09,0 2px 6px #69334d05;overflow:hidden;min-width:0}
 #reproductor{background:var(--oscuro);color:white;align-self:start;box-shadow:0 10px 28px #42264d22}
