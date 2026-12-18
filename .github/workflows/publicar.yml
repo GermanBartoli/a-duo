@@ -1,0 +1,35 @@
+name: Verificar y publicar A Dúo
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: a-duo-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Publicar la sala protegida
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIGURACION_SALA: ${{ secrets.CONFIGURACION_SALA }}
+        run: |
+          test -n "$CONFIGURACION_SALA"
+          echo 'ACCESO=$CONFIGURACION_SALA' > "$RUNNER_TEMP/sala.env"
+          npm run deploy -- --prebuilt --secrets-file "$RUNNER_TEMP/sala.env"

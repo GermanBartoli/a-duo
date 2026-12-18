@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#fff9f5">
+  <link rel="icon" href="/duo.svg">
+  <title>A Dúo · Nuestra sala</title>
+  <link rel="stylesheet" href="/web/estilos.css">
+  <script type="module" src="/web/sala.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 9l11-3M9 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+    <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M20.2 4.9a5.6 5.6 0 0 0-8.2.5A5.6 5.6 0 0 0 3.8 13L12 21l8.2-8a5.7 5.7 0 0 0 0-8.1Z"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></symbol>
+    <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-papel" viewBox="0 0 24 24"><path d="M3 3l19 9-19 9 3-9-3-9Zm3 9h15"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 4h16v11l-5 5H4zM14 20v-6h6M8 9h7M8 13h2"/></symbol>
+    <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14h1V5zM19 5 9 12l10 7z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+    <symbol id="i-sig" viewBox="0 0 24 24"><path d="M18 5v14h-1V5zM5 5l10 7-10 7z"/></symbol>
+    <symbol id="i-ondas" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-seguro" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M3 6h12M3 12h8M3 18h6M17 17V7l4-1M17 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></symbol>
+  </svg>
+  <header>
+    <h1><img src="/duo.svg" alt="" width="41" height="41">A Dúo</h1>
+    <div class="estado"><i></i><span id="estado" role="status">Conectando…</span></div>
+    <button id="copiar" class="secundario" aria-label="Copiar enlace de la sala"><svg aria-hidden="true"><use href="#i-link"/></svg><span>Copiar enlace</span></button>
+    <a id="salir" href="/cdn-cgi/access/logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg aria-hidden="true"><use href="#i-salir"/></svg></a>
+  </header>
+  <main>
+    <section id="reproductor" aria-label="Reproductor compartido">
+      <div id="portada">
+        <div class="rotulo"><svg aria-hidden="true"><use href="#i-ondas"/></svg> Nuestra sala</div>
+        <h2>Suena mejor<br><em>con vos.</em></h2>
+      </div>
+      <div id="medio" hidden></div>
+      <div id="barra">
+        <div id="controles">
+          <button id="anterior" aria-label="Canción anterior" disabled><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+          <button id="play" aria-label="Reproducir" disabled><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button id="siguiente" aria-label="Canción siguiente" disabled><svg aria-hidden="true"><use href="#i-sig"/></svg></button>
+        </div>
+        <button id="directo" hidden>● Ir al vivo</button>
+        <div class="tiempo">
+          <span id="inicio">0:00</span>
+          <input id="progreso" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posición de reproducción" disabled>
+          <span id="duracion">0:00</span>
+        </div>
+      </div>
+      <div id="auxiliar" hidden><button id="escuchar" hidden>Activar audio en este dispositivo</button><span id="aviso"></span><a id="alternativa" target="_blank" rel="noreferrer">Buscar en YouTube ↗</a></div>
+    </section>
+    <section id="playlist" class="panel" aria-labelledby="titulo-lista">
+      <div class="cabecera"><h2 id="titulo-lista"><svg aria-hidden="true"><use href="#i-lista"/></svg>Nuestra playlist</h2><span id="cantidad">0 canciones</span></div>
+      <form id="agregar">
+        <label><svg aria-hidden="true"><use href="#i-link"/></svg><input id="enlace" type="url" required maxlength="1600" placeholder="Pegá una canción o playlist" aria-label="Enlace de canción o playlist de YouTube, YouTube Music o canción de Spotify"></label>
+        <button class="principal" aria-label="Agregar canción"><svg aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar</span></button>
+      </form>
+      <div class="fuentes">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="0" y="4" width="24" height="16" rx="5" fill="#ed1732"/><path d="M10 8v8l7-4" fill="white"/></svg>YouTube</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#f31c34"/><circle cx="12" cy="12" r="8" stroke="white" stroke-width="1.2" fill="none"/><path d="M10 8v8l6-4" fill="white"/></svg>YouTube Music</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#19c364"/><path d="M5 8q7-2 14 1M6 12q6-2 12 1M7 16q4-1.5 9 .5" stroke="#10251d" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>Spotify</span>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <ol id="canciones"></ol>
+      <p id="vacia"><svg aria-hidden="true"><use href="#i-musica"/></svg>Agregá la primera canción para empezar.</p>
+    </section>
+    <section id="chat" class="panel" aria-labelledby="titulo-notas">
+      <div class="cabecera"><h2 id="titulo-notas"><svg aria-hidden="true"><use href="#i-nota"/></svg>Notitas</h2><span id="persona"></span></div>
+      <div id="notas" role="log" aria-label="Mensajes de la sala"></div>
+      <div id="sinNotas">
+        <img width="150" height="120" src="/carta.svg" alt="">
+        <h3>Decile algo lindo</h3>
+        <p>Lo que escribas acá llega al instante.</p>
+      </div>
+      <form id="escribir">
+        <label><input id="texto" placeholder="Escribí una notita…" aria-label="Escribí una notita" maxlength="500" required autocomplete="off"><button type="button" id="corazon" aria-label="Agregar un corazón"><svg aria-hidden="true"><use href="#i-corazon"/></svg></button></label>
+        <button class="principal" aria-label="Enviar notita"><svg aria-hidden="true"><use href="#i-papel"/></svg></button>
+      </form>
+    </section>
+  </main>
+  <footer><svg aria-hidden="true"><use href="#i-seguro"/></svg> Sala privada para dos</footer>
+  <div id="mensaje" role="status" hidden></div>
+</body>
+</html>
