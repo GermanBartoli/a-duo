@@ -40,6 +40,19 @@ Abrí el botón de apariencia de la cabecera para elegir tema claro, oscuro o de
 
 La aplicación instalada requiere conexión y una sesión válida. El servicio de instalación muestra un aviso si se pierde la red y no guarda copias de las páginas ni de los adjuntos. El aviso de versión incluye animaciones que respetan las preferencias de movimiento reducido.
 
+## Pruebas y cobertura
+
+Usá [Bun 1.5.0](https://bun.com/docs/installation) para las pruebas y conservá npm para los paquetes.
+
+- `npm test` ejecuta las pruebas con Bun, aisladas por archivo. `npm run test:node` ejecuta los mismos casos con Node.js.
+- `npm run lint` exige cero errores y advertencias.
+- `npm run check` valida la configuración TypeScript de Cloudflare.
+- `npm run fmt:check` revisa los archivos JavaScript y TypeScript nuevos o modificados desde `HEAD`. `npm run fmt` aplica el formato a esos archivos completos con finales CRLF.
+- `npm run cobertura` exige un 100 % de líneas y funciones en los módulos medidos por Bun y genera `coverage/lcov.info`. Los archivos que no se cargan quedan fuera del cálculo.
+- `npm run verificar` ejecuta en paralelo el análisis, los tipos y las pruebas con cobertura. GitHub Actions también verifica el formato antes de publicar.
+
+En una copia nueva sin hooks previos, ejecutá `git config --local core.hooksPath .githooks` una vez. El control previo al commit comprueba el código y el formato de los archivos preparados sin modificar el índice. Si ya usás otros hooks, integrá `.githooks/pre-commit` en tu flujo.
+
 ## Desarrollo local
 
 Con Node.js 26, ejecutá `npm ci`. Para el desarrollo local, creá un archivo `.dev.vars` con `ACCESO=local` y ejecutá `npm run dev`. Abrí `http://127.0.0.1:5196/` y `http://127.0.0.1:5196/?prueba=2` para probar dos identidades ficticias. El modo local está limitado al desarrollo en la interfaz de bucle local y se elimina de la compilación de producción.

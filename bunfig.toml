@@ -1,0 +1,19 @@
+[fmt]
+endOfLine = "crlf"
+printWidth = 100
+
+[lint]
+maxWarnings = 0
+
+# Cloudflare proporciona los sockets y Vite define la edición durante la compilación.
+[[lint.overrides]]
+files = ["servidor/worker.js"]
+globals = { WebSocketPair = "readonly" }
+
+[[lint.overrides]]
+files = ["servidor/worker.js", "web/actualizacion.js"]
+globals = { __EDICION__ = "readonly" }
+
+[test]
+coverageThreshold = { lines = 1.0, functions = 1.0 }
+coverageReporter = ["text", "lcov"]

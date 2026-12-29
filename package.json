@@ -6,8 +6,15 @@
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
-    "test": "node --test",
-    "deploy": "cf deploy"
+    "test": "bun test --isolate --no-env-file --no-install ./tests/",
+    "deploy": "cf deploy",
+    "test:node": "node --test",
+    "cobertura": "bun run test --coverage",
+    "verificar": "bun run --parallel lint check cobertura",
+    "lint": "bun lint --no-script",
+    "fmt": "bun fmt --no-script --changed=HEAD \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}\"",
+    "fmt:check": "bun run fmt --check",
+    "check": "bun check --no-script --target es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck cloudflare.config.ts"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.3",
